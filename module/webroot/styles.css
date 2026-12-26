@@ -1,0 +1,284 @@
+:root {
+  --primary: #2d6a4f;
+  --onPrimary: #ffffff;
+  --primaryContainer: #d8f3dc;
+  --onPrimaryContainer: #081c15;
+  --background: #f6f8f5;
+  --onBackground: #181c19;
+  --surface: #f6f8f5;
+  --onSurface: #181c19;
+  --surfaceContainer: #ecefe9;
+  --surfaceContainerLow: #f2f5ef;
+  --surfaceContainerHigh: #e3e7e0;
+  --surfaceContainerHighest: #dde2da;
+  --onSurfaceVariant: #576059;
+  --outline: #747d75;
+  --outlineVariant: #c8d0c8;
+  --error: #ba1a1a;
+  --errorContainer: #ffdad6;
+  --onErrorContainer: #410002;
+  --amberContainer: #fef3c7;
+  --onAmberContainer: #78350f;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* Derived from primary: some manager themes supply a clashing secondary colour. */
+:root {
+  --tonal: var(--surfaceContainerHighest);
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+  :root {
+    --tonal: color-mix(in srgb, var(--primary) 20%, var(--surfaceContainer));
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --primary: #7cd8a5;
+    --onPrimary: #003822;
+    --primaryContainer: #145338;
+    --onPrimaryContainer: #c3f3d6;
+    --background: #111412;
+    --onBackground: #e2e5e1;
+    --surface: #111412;
+    --onSurface: #e2e5e1;
+    --surfaceContainer: #1b201d;
+    --surfaceContainerLow: #161a17;
+    --surfaceContainerHigh: #252b27;
+    --surfaceContainerHighest: #2f3631;
+    --onSurfaceVariant: #a4aea6;
+    --outline: #8d968e;
+    --outlineVariant: #39423b;
+    --error: #ffb4ab;
+    --errorContainer: #93000a;
+    --onErrorContainer: #ffdad6;
+    --amberContainer: #451a03;
+    --onAmberContainer: #fde68a;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--onBackground);
+  font-family: -apple-system, BlinkMacSystemFont, "Roboto", "Noto Sans JP", sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+button, input {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  border: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  transition: background-color 0.2s, color 0.2s, opacity 0.2s, transform 0.2s var(--ease);
+}
+
+button:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+button:disabled {
+  opacity: 0.45;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.app-shell {
+  max-width: 720px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: calc(var(--window-inset-top, 0px) + 12px) calc(var(--window-inset-right, 0px) + 14px)
+    calc(var(--window-inset-bottom, 0px) + 96px) calc(var(--window-inset-left, 0px) + 14px);
+}
+
+/* Keeps scrolled content out from under the status bar. */
+.app-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--window-inset-top, 0px);
+  background: var(--background);
+  z-index: 10;
+}
+
+header {
+  padding: 4px 4px 16px;
+}
+
+h1 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+
+header p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--onSurfaceVariant);
+}
+
+.card {
+  margin-bottom: 12px;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--surfaceContainer);
+}
+
+h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.desc {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: var(--onSurfaceVariant);
+}
+
+.pill {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--surfaceContainerHigh);
+  color: var(--onSurfaceVariant);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.pill.ok {
+  background: var(--primaryContainer);
+  color: var(--onPrimaryContainer);
+}
+
+.pill.caution {
+  background: var(--amberContainer);
+  color: var(--onAmberContainer);
+}
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  cursor: pointer;
+}
+
+.switch-row > :first-child {
+  min-width: 0;
+}
+
+input[type="checkbox"] {
+  appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: 46px;
+  height: 28px;
+  margin: 0;
+  border: 2px solid var(--outline);
+  border-radius: 999px;
+  background: var(--surfaceContainerHighest);
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+input[type="checkbox"]::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--outline);
+  transition: transform 0.2s var(--ease), background-color 0.2s;
+}
+
+input[type="checkbox"]:checked {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+
+input[type="checkbox"]:checked::before {
+  background: var(--onPrimary);
+  transform: translateX(18px) scale(1.25);
+}
+
+.btn {
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--tonal);
+  color: var(--onSurface);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--window-inset-bottom, 12px) + 28px);
+  z-index: 60;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 9px 16px;
+  border-radius: 20px;
+  background: var(--onBackground);
+  color: var(--background);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  opacity: 0;
+  transform: translate(-50%, 12px);
+  transition: opacity 0.2s, transform 0.25s var(--ease);
+  pointer-events: none;
+}
+
+.toast.open {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.fix-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.fix-foot .btn {
+  margin-left: auto;
+  padding: 7px 14px;
+  font-size: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}

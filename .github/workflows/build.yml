@@ -1,0 +1,54 @@
+name: Build and release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Build
+        run: |
+          set -euo pipefail
+          bin="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          so=out/zip/zygisk/arm64-v8a.so
+          mkdir -p out/zip/zygisk
+          "$bin/aarch64-linux-android29-clang++" -std=c++20 -Os -fPIC -shared -nostdlib++ \
+            -fno-exceptions -fno-rtti -fno-threadsafe-statics -fvisibility=hidden -ffunction-sections -Wall -Wextra \
+            -Wl,-soname,libfpfixes.so -Wl,--hash-style=both -Wl,--gc-sections -s \
+            -Wl,-z,now -Wl,-z,relro -Wl,-z,noexecstack -Wl,-z,max-page-size=16384 \
+            src/module.cpp -llog -o "$so"
+          "$bin/llvm-readelf" -d "$so" | tee out/dynamic
+          if grep -E 'RUNPATH|RPATH|libc\+\+_shared' out/dynamic; then exit 1; fi
+          cp -r module/. out/zip/
+          version="$(sed -n 's/^version=v//p' module/module.prop)"
+          (cd out/zip && zip -qr9X "../FpFixes-$version.zip" .)
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          path: out/FpFixes-*.zip
+          archive: false
+          if-no-files-found: error
+
+      - name: Publish release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" out/FpFixes-*.zip --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --title "FP Fixes $GITHUB_REF_NAME" --notes-file RELEASE_NOTES.md
