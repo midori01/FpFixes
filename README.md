@@ -68,3 +68,7 @@ when the module is updated.
 
 Needs arm64, Android 14 or later, and a Zygisk implementation with API v5. Build in Termux
 with `bash build.sh`.
+
+## License
+
+[MIT](LICENSE). `src/zygisk.hpp` is the Zygisk API header by John Wu and keeps its own license.
